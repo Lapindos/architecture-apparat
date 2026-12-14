@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino с нуля: разбор каждой строки и каждого компонента</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f7f9fb;
+    --bg-code: #f4f6f8;
+    --text: #1f2328;
+    --text-muted: #59636e;
+    --border: #d8dee4;
+    --accent: #0969da;
+    --accent-soft: #ddf4ff;
+    --green: #1a7f37;
+    --green-soft: #dafbe1;
+    --amber: #9a6700;
+    --amber-soft: #fff8c5;
+    --red: #cf222e;
+    --red-soft: #ffebe9;
+    --purple: #8250df;
+    --purple-soft: #fbefff;
+    --teal: #1f7a7a;
+    --teal-soft: #d7f2f2;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  /* ── Шапка ── */
+  header.hero {
+    background: linear-gradient(135deg, #f0f7ff 0%, #f9fbfd 55%, #f0faf3 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 46px 24px 40px;
+  }
+  header.hero .wrap { max-width: 1000px; margin: 0 auto; }
+  header.hero .kicker {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid #b6e3ff;
+    padding: 4px 11px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  header.hero h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  header.hero p.sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 16.5px;
+    max-width: 800px;
+  }
+  header.hero .meta {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header.hero .meta span {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  /* ── Навигация ── */
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.toc .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  nav.toc a {
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+  nav.toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: #b6e3ff;
+  }
+
+  /* ── Основной контент ── */
+  main { max-width: 1000px; margin: 0 auto; padding: 40px 24px 90px; }
+  section { margin-bottom: 52px; }
+
+  h2 {
+    font-size: 24px;
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.01em;
+    scroll-margin-top: 90px;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 8px;
+    vertical-align: 2px;
+  }
+  h3 {
+    font-size: 19px;
+    margin: 28px 0 10px;
+    color: #24292f;
+  }
+  h4 {
+    font-size: 15.5px;
+    margin: 20px 0 8px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 26px; }
+  li { margin-bottom: 8px; }
+  li > ul, li > ol { margin-top: 8px; }
+  strong { font-weight: 600; }
+
+  /* ── Код ── */
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.88em;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.12em 0.4em;
+    color: #24292f;
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 0 0 18px;
+    line-height: 1.55;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 13.2px;
+    color: #24292f;
+  }
+
+  /* ── Разбор строки кода ── */
+  .line-block {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .line-block .num {
+    background: var(--bg-soft);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .line-block .body { padding: 14px 18px; }
+  .line-block .body pre {
+    margin: 0 0 10px;
+    background: var(--bg-code);
+    border-color: #e5eaef;
+    padding: 10px 14px;
+  }
+  .line-block .body pre code { font-size: 13px; }
+  .line-block .body p:last-child { margin-bottom: 0; }
+  .line-block .body p { font-size: 15px; }
+
+  /* ── Выноски ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0 0 18px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    font-size: 15px;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .callout.info    { background: var(--accent-soft); border-color: #b6e3ff; border-left-color: var(--accent); }
+  .callout.info .tag    { color: var(--accent); }
+  .callout.ok      { background: var(--green-soft);  border-color: #aee9b7; border-left-color: var(--green); }
+  .callout.ok .tag      { color: var(--green); }
+  .callout.warn    { background: var(--amber-soft);  border-color: #f0d47a; border-left-color: var(--amber); }
+  .callout.warn .tag    { color: var(--amber); }
+  .callout.danger  { background: var(--red-soft);    border-color: #ffc1bc; border-left-color: var(--red); }
+  .callout.danger .tag  { color: var(--red); }
+  .callout.note    { background: var(--purple-soft); border-color: #e2cff5; border-left-color: var(--purple); }
+  .callout.note .tag    { color: var(--purple); }
+  .callout.tip     { background: var(--teal-soft);   border-color: #b3e0e0; border-left-color: var(--teal); }
+  .callout.tip .tag     { color: var(--teal); }
+
+  /* ── Таблицы ── */
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td {
+    text-align: left;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { background: var(--bg-soft); font-weight: 600; font-size: 13.5px; }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ── Карточки компонентов ── */
+  .component {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin: 0 0 20px;
+    background: #fff;
+  }
+  .component .head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .component .head .icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid #b6e3ff;
+  }
+  .component .head h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .component .head .sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: normal;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ── Разделитель ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0 44px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Глоссарий ── */
+  dl.glossary {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 8px 20px;
+    margin: 0 0 20px;
+  }
+  dl.glossary dt {
+    font-weight: 600;
+    color: #24292f;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef1f4;
+  }
+  dl.glossary dd {
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef1f4;
+    color: var(--text-muted);
+  }
+  dl.glossary dt:last-of-type,
+  dl.glossary dd:last-of-type { border-bottom: none; }
+
+  /* ── Ссылки ── */
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Подвал ── */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 700px) {
+    header.hero { padding: 30px 18px 26px; }
+    header.hero h1 { font-size: 23px; }
+    main { padding: 26px 16px 60px; }
+    h2 { font-size: 20px; }
+    .line-block { grid-template-columns: 40px 1fr; }
+    .line-block .body { padding: 12px 14px; }
+    dl.glossary { grid-template-columns: 1fr; }
+    dl.glossary dt { padding-bottom: 2px; border-bottom: none; }
+    dl.glossary dd { padding-top: 0; }
+  }
+
+  @media print {
+    nav.toc { display: none; }
+    .line-block, pre, table, .callout, .component { break-inside: avoid; }
+    a { color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">Для тех, кто никогда не держал Arduino</span>
+    <h1>Arduino с нуля: каждый компонент и каждая строка кода</h1>
+    <p class="sub">Полный разбор учебного скетча сбора телеметрии. Объясняется всё: что такое плата, зачем нужен каждый провод, что делает каждая строка и почему именно так. Никаких предварительных знаний не требуется.</p>
+    <div class="meta">
+      <span>Компоненты: 6</span>
+      <span>Строк кода: ~80</span>
+      <span>Уровень: с нуля</span>
+      <span>Светлая тема</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#intro">Введение</a>
+    <a href="#what-is-arduino">Что такое Arduino</a>
+    <a href="#components">Компоненты</a>
+    <a href="#pins">Пины платы</a>
+    <a href="#wiring">Сборка схемы</a>
+    <a href="#code-walkthrough">Разбор кода</a>
+    <a href="#glossary">Словарь</a>
+    <a href="#mistakes">Ошибки новичка</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════ ВВЕДЕНИЕ ═══════════════ -->
+<section id="intro">
+  <h2><span class="num">I</span>Введение: что мы собираем и зачем</h2>
+  <p>В этой инструкции по шагам разбирается учебный проект: <strong>плата Arduino Uno читает показания датчика (потенциометра), управляет светодиодом и зуммером и отправляет телеметрию в компьютер по USB</strong>. Это классическая задача «сбора телеметрии» — основа любой системы мониторинга, от метеостанции до промышленного контроллера.</p>
+  <p>Материал рассчитан на человека, который никогда не программировал микроконтроллеры и не собирал электронные схемы. Каждый компонент и каждая строка кода объясняются с нуля: что это, зачем нужно, как работает, что будет, если сделать иначе.</p>
+
+  <div class="callout info">
+    <span class="tag">Что вам понадобится</span>
+    <p>Браузер и доступ в интернет. Всё выполняется в онлайн-симуляторе <a href="https://wokwi.com" target="_blank" rel="noopener">Wokwi</a>, где не нужны ни паяльник, ни реальная плата. Если есть настоящая Arduino — можно повторить в железе, схема и код идентичны.</p>
+  </div>
+
+  <h3>Что в итоге должно получиться</h3>
+  <ul>
+    <li>На экране — виртуальная плата Arduino с подключённым потенциометром (крутилкой), светодиодом и зуммером.</li>
+    <li>При повороте потенциометра в окне Serial Monitor появляются строки с числами.</li>
+    <li>Когда «напряжение на датчике» превышает 3 вольта — светодиод загорается, зуммер пищит.</li>
+    <li>Все строки можно скопировать в файл <code>telemetry.csv</code> и открыть в Excel или Python.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════ ЧТО ТАКОЕ ARDUINO ═══════════════ -->
+<section id="what-is-arduino">
+  <h2><span class="num">II</span>Что такое Arduino Uno</h2>
+  <p><strong>Arduino Uno</strong> — это небольшая печатная плата размером примерно с пачку сигарет. На ней расположены микроконтроллер (по сути, крошечный компьютер), разъёмы для подключения проводов, USB-разъём для связи с компьютером и кнопка сброса.</p>
+
+  <div class="component">
+    <div class="head">
+      <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/><circle cx="12" cy="12" r="1" fill="#0969da"/></svg>
+      </div>
+      <h3>Arduino Uno <span class="sub">плата-микроконтроллер, «мозг» проекта</span></h3>
+    </div>
+    <p>Внутри платы стоит микроконтроллер <strong>ATmega328P</strong>. Это одна микросхема, в которой есть:</p>
+    <ul>
+      <li><strong>Процессор</strong> — выполняет вашу программу (скетч). Работает на частоте 16 МГц.</li>
+      <li><strong>Флеш-память (32 КБ)</strong> — здесь хранится программа. Аналог жёсткого диска, только очень маленький.</li>
+      <li><strong>SRAM (2 КБ)</strong> — «оперативная память» для переменных во время работы. Именно её не хватает, когда говорят «на Uno мало памяти».</li>
+      <li><strong>EEPROM (1 КБ)</strong> — энергонезависимая память, сохраняется после выключения питания.</li>
+      <li><strong>АЦП</strong> — аналого-цифровой преобразователь, превращает напряжение в число. 10-битный, то есть выдаёт значения от 0 до 1023.</li>
+    </ul>
+    <p>Плата питается от USB (5 вольт) или от внешнего источника 7–12 вольт через разъём питания. На самой плате есть стабилизатор, который делает из входного напряжения стабильные 5 В и 3,3 В для компонентов.</p>
+  </div>
+
+  <div class="callout note">
+    <span class="tag">Почему именно Arduino</span>
+    <p>Arduino выбрана потому, что её очень легко начать использовать: подключил USB, установил бесплатную среду Arduino IDE, написал несколько строк — и светодиод мигает. Для сравнения: чтобы запустить «голый» микроконтроллер ATmega328P, нужно собрать обвязку из десятка компонентов, разобраться с программатором и фьюз-битами. Arduino прячет всё это за удобным интерфейсом.</p>
+  </div>
+
+  <h3>Как программа попадает на плату</h3>
+  <p>Вы пишете код в Arduino IDE (или в Wokwi) → нажимаете «Загрузить» → компьютер компилирует код в машинные инструкции → передаёт их по USB на плату → плата сохраняет программу во флеш-память → запускает. В Wokwi всё то же самое, только плата виртуальная, а компиляция идёт в облаке Wokwi.</p>
+</section>
+
+<!-- ═══════════════ КОМПОНЕНТЫ ═══════════════ -->
+<section id="components">
+  <h2><span class="num">III</span>Каждый компонент схемы</h2>
+  <p>В проекте шесть типов компонентов: плата Arduino, потенциометр (датчик), светодиод, резистор, зуммер и соединительные провода. Разберём каждый.</p>
+
+  <!-- Потенциометр -->
+  <div class="component">
+    <div class="head">
+      <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="12" x2="17" y2="7"/></svg>
+      </div>
+      <h3>Потенциометр <span class="sub">переменный резистор, «крутилка». В нашей схеме — имитация датчика</span></h3>
+    </div>
+    <p>Потенциометр — это резистор, сопротивление которого можно менять вручную, поворачивая ручку. У него <strong>три вывода</strong>:</p>
+    <ul>
+      <li><strong>Крайний левый</strong> — подключается к питанию (5 В).</li>
+      <li><strong>Средний (движок)</strong> — подключается к аналоговому входу Arduino (A0). С него снимается напряжение, которое зависит от положения ручки.</li>
+      <li><strong>Крайний правый</strong> — подключается к земле (GND, 0 В).</li>
+    </ul>
+    <p>Как это работает: внутри потенциометра есть резистивная дорожка между левым и правым выводами. Движок скользит по ней и «откусывает» часть напряжения. Если ручка в крайнем левом положении, на движке будет 0 В; в крайнем правом — 5 В; посередине — примерно 2,5 В. Поворачивая ручку, вы плавно меняете напряжение на среднем выводе от 0 до 5 В.</p>
+    <p><strong>Зачем он в проекте:</strong> в реальной системе здесь был бы датчик температуры, давления или освещённости. Потенциометр позволяет имитировать датчик вручную: вы крутите ручку — «температура» меняется. Это удобно для отладки и для обучения, не нужен настоящий датчик.</p>
+    <div class="callout warn">
+      <span class="tag">Не путайте</span>
+      <p>Сопротивление самого потенциометра (например, 10 кОм) — это сопротивление между крайними выводами. Оно фиксировано. Меняется только положение движка относительно крайних точек. Чем больше номинал, тем «мягче» и точнее регулировка, но тем выше чувствительность к помехам. Для учебных схем стандарт — 10 кОм.</p>
+    </div>
+  </div>
+
+  <!-- Светодиод -->
+  <div class="component">
+    <div class="head">
+      <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z"/></svg>
+      </div>
+      <h3>Светодиод (LED) <span class="sub">индикатор, «нагреватель» в нашей схеме</span></h3>
+    </div>
+    <p>Светодиод — это диод, который излучает свет при протекании через него тока. У него <strong>два вывода разной длины</strong>, и это принципиально важно:</p>
+    <ul>
+      <li><strong>Анод (длинная ножка, «+»)</strong> — сюда приходит питание. Подключается к пину Arduino через резистор.</li>
+      <li><strong>Катод (короткая ножка, «−»)</strong> — сюда приходит земля. Подключается к GND.</li>
+    </ul>
+    <p>Если перепутать полярность, светодиод не загорится (но, скорее всего, не сгорит — просто не будет работать). В схемах на анод обычно смотрят как на «стрелку», указывающую направление тока: от плюса к минусу.</p>
+    <div class="callout danger">
+      <span class="tag">Почему нужен резистор</span>
+      <p>Светодиод нельзя подключать к пину Arduino напрямую. У него очень маленькое внутреннее сопротивление, и через него потечёт слишком большой ток — он сгорит сам и, возможно, сожжёт пин микроконтроллера. Резистор последовательно ограничивает ток до безопасной величины (обычно 10–20 мА). Без резистора — почти гарантированная поломка.</p>
+    </div>
+    <p><strong>Зачем он в проекте:</strong> светодиод визуально показывает результат работы программы. В нашей задаче он играет роль «нагревателя»: загорается, когда «температура» ниже порога, и гаснет, когда выше. Так вы сразу видите, что логика управления работает правильно, не заглядывая в код.</p>
+  </div>
+
+  <!-- Резистор -->
+  <div class="component">
+    <div class="head">
+      <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-4 3 8 3-8 3 8 2-4h4"/></svg>
+      </div>
+      <h3>Резистор 220 Ом <span class="sub">ограничитель тока для светодиода</span></h3>
+    </div>
+    <p>Резистор — это компонент с фиксированным сопротивлением. Его задача — ограничивать ток в цепи. В нашей схеме резистор стоит последовательно со светодиодом.</p>
+    <p><strong>Почему именно 220 Ом?</strong> Расчёт по закону Ома: напряжение питания 5 В, на светодиоде падает примерно 2 В (зависит от цвета), значит, на резистор приходится 3 В. Хотим ток около 15 мА (0,015 А). R = U / I = 3 / 0,015 = 200 Ом. Ближайший стандартный номинал — 220 Ом. Он даст ток около 13,6 мА — безопасно и достаточно ярко.</p>
+    <p>Можно взять 330 Ом или 470 Ом — светодиод будет чуть тусклее, но прослужит дольше. А вот меньше 150 Ом брать рискованно: ток превысит допустимый для пина Arduino (максимум 40 мА, рекомендуемый — 20 мА).</p>
+    <div class="callout tip">
+      <span class="tag">Как читать номинал</span>
+      <p>На резисторе есть цветные полоски. У резистора 220 Ом полоски: красная (2), красная (2), коричневая (×10), золотая (±5%). Итого 22 × 10 = 220 Ом. В симуляторе Wokwi номинал виден в свойствах компонента — запоминать цветовую маркировку не обязательно.</p>
+    </div>
+  </div>
+
+  <!-- Зуммер -->
+  <div class="component">
+    <div class="head">
+      <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l5 5V5L7 10H3z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>
+      </div>
+      <h3>Зуммер <span class="sub">звуковой сигнализатор тревоги</span></h3>
+    </div>
+    <p>Зуммер — это маленький динамик, который издаёт писк при подаче напряжения. Бывают двух типов:</p>
+    <ul>
+      <li><strong>Активный зуммер</strong> — пищит сам, как только на него подано питание. Частота звука фиксирована.</li>
+      <li><strong>Пассивный зуммер</strong> — пищит только при подаче переменного сигнала определённой частоты. Нужно «раскачивать» его программно.</li>
+    </ul>
+    <p>В нашей схеме используется второй тип, и для него есть специальная функция <code>tone(pin, frequency)</code>. Она генерирует на пине прямоугольный сигнал нужной частоты, и зуммер пищит. Функция <code>noTone(pin)</code> останавливает звук.</p>
+    <p><strong>Зачем он в проекте:</strong> зуммер — звуковой индикатор тревоги. Даже если вы не смотрите на экран, вы услышите, что система вошла в аварийный режим. В реальных системах так делают сигнализацию перегрева, утечки газа, превышения давления.</p>
+  </div>
+
+  <!-- Провода -->
+  <div class="component">
+    <div class="head">
+      <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M20 4v16M4 8h16M4 16h16"/></svg>
+      </div>
+      <h3>Соединительные провода <span class="sub">«дорожки» между компонентами</span></h3>
+    </div>
+    <p>В реальной схеме провода — это физические куски провода с разъёмами «папа-папа» или «папа-мама». В симуляторе Wokwi провод — это линия, которую вы протягиваете мышью от одного контакта к другому.</p>
+    <p>По цвету провода в electronics принято соглашение (не обязательное, но полезное):</p>
+    <ul>
+      <li><strong>Красный</strong> — питание (+5 В).</li>
+      <li><strong>Чёрный или синий</strong> — земля (GND, 0 В).</li>
+      <li><strong>Любой другой</strong> (жёлтый, зелёный, оранжевый) — сигнальные линии.</li>
+    </ul>
+    <p>Это соглашение сильно упрощает чтение схем: сразу видно, где питание, где земля, а где данные.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ ПИНЫ ПЛАТЫ ═══════════════ -->
+<section id="pins">
+  <h2><span class="num">IV</span>Пины Arduino: что куда подключается</h2>
+  <p>«Пин» (от англ. <em>pin</em> — «штырёк») — это металлический контакт на плате, к которому подключается провод. У Arduino Uno пины расположены по краям платы. Они делятся на несколько групп.</p>
+
+  <h3>Пины питания</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Пин</th><th>Что это</th><th>Зачем нужен</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>5V</code></td><td>Стабилизированное питание 5 вольт</td><td>Питание датчиков и компонентов, рассчитанных на 5 В</td></tr>
+        <tr><td><code>3V3</code></td><td>Питание 3,3 вольта</td><td>Питание датчиков, рассчитанных на 3,3 В (например, ESP-модули)</td></tr>
+        <tr><td><code>GND</code></td><td>Земля, 0 вольт</td><td>Общая точка для всех компонентов. Без неё схема не работает</td></tr>
+        <tr><td><code>VIN</code></td><td>Вход внешнего питания</td><td>Если плата питается не от USB, а от батареи или блока питания 7–12 В</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>В нашей схеме используются <code>5V</code> (для питания потенциометра) и <code>GND</code> (общая земля для всех компонентов).</p>
+
+  <h3>Аналоговые входы A0…A5</h3>
+  <p>Эти шесть пинов умеют <strong>измерять напряжение</strong> и превращать его в число от 0 до 1023. Именно поэтому они называются «аналоговыми входами»: на них подаётся аналоговый сигнал (плавно меняющееся напряжение), а микроконтроллер его оцифровывает.</p>
+  <p>Как работает преобразование: АЦП сравнивает входное напряжение с опорным (по умолчанию 5 В). Если на входе 0 В — код 0. Если 5 В — код 1023. Если 2,5 В — примерно 512. Формула:</p>
+  <pre><code>код = напряжение × 1023 / опорное_напряжение</code></pre>
+  <p>В нашей схеме <strong>A0</strong> — это вход, к которому подключён средний вывод потенциометра. Программа читает с него код и пересчитывает обратно в напряжение.</p>
+  <div class="callout warn">
+    <span class="tag">Не подавайте на A0 больше 5 В</span>
+    <p>Максимум, что можно подать на аналоговый вход, — это напряжение питания (5 В). Если подать больше, можно сжечь вход. Если нужно измерять большее напряжение, ставят делитель напряжения.</p>
+  </div>
+
+  <h3>Цифровые пины 0…13</h3>
+  <p>Эти пины работают как «переключатели»: они либо выдают 5 В (логическая единица, HIGH), либо 0 В (логический ноль, LOW). Или, наоборот, читают состояние: пришло 5 В — HIGH, пришло 0 В — LOW.</p>
+  <p>Некоторые из них (с меткой <code>~</code>, а именно 3, 5, 6, 9, 10, 11) умеют выдавать не просто 0 или 5 В, а любое промежуточное значение с помощью ШИМ (широтно-импульсной модуляции). Это используется, например, для плавного управления яркостью светодиода или скоростью мотора.</p>
+  <p>В нашей схеме используются:</p>
+  <ul>
+    <li><strong>D9</strong> — управление светодиодом (HIGH = включить, LOW = выключить).</li>
+    <li><strong>D8</strong> — управление зуммером через <code>tone()</code>.</li>
+  </ul>
+  <p>Пины 0 и 1 (RX и TX) лучше не использовать для обычных задач: они заняты последовательным портом, через который идёт связь с компьютером.</p>
+
+  <h3>USB-разъём</h3>
+  <p>Через USB плата получает питание от компьютера и обменивается данными. В частности, через него работает <strong>последовательный порт (Serial)</strong> — тот самый, куда программа печатает строки телеметрии.</p>
+  <p>Когда вы открываете «Монитор порта» (Serial Monitor) в Arduino IDE или в Wokwi, вы видите всё, что программа отправила через <code>Serial.print()</code>. Это самый простой способ вывести данные с микроконтроллера на компьютер.</p>
+</section>
+
+<!-- ═══════════════ СБОРКА СХЕМЫ ═══════════════ -->
+<section id="wiring">
+  <h2><span class="num">V</span>Сборка схемы: пошагово</h2>
+  <p>Прежде чем писать код, нужно собрать схему. В Wokwi это делается мышью: перетащили компонент, протянули провод.</p>
+
+  <h3>Шаг 1. Потенциометр</h3>
+  <ol>
+    <li>Перетащите компонент <code>potentiometer</code> из палитры на поле схемы.</li>
+    <li>Проведите провод от верхнего вывода потенциометра к пину <code>5V</code> на Arduino.</li>
+    <li>Проведите провод от среднего вывода (движка) к пину <code>A0</code>.</li>
+    <li>Проведите провод от нижнего вывода к пину <code>GND</code>.</li>
+  </ol>
+
+  <h3>Шаг 2. Светодиод с резистором</h3>
+  <ol>
+    <li>Перетащите <code>LED</code> и <code>resistor</code> (220 Ом) на схему.</li>
+    <li>Соедините анод светодиода (длинная ножка) с одной стороной резистора.</li>
+    <li>Вторую сторону резистора соедините с пином <code>D9</code>.</li>
+    <li>Катод светодиода (короткая ножка) соедините с <code>GND</code>.</li>
+  </ol>
+
+  <h3>Шаг 3. Зуммер</h3>
+  <ol>
+    <li>Перетащите <code>buzzer</code> на схему.</li>
+    <li>Один вывод зуммера — к пину <code>D8</code>.</li>
+    <li>Второй вывод — к <code>GND</code>.</li>
+  </ol>
+
+  <h3>Шаг 4. Проверка</h3>
+  <p>Убедитесь, что:</p>
+  <ul>
+    <li>Все земли соединены (GND платы, потенциометра, светодиода, зуммера). Если хоть один компонент «висит» без земли — он работать не будет.</li>
+    <li>Питание потенциометра идёт с 5V, а не с 3V3 (иначе он не будет регулировать весь диапазон).</li>
+    <li>Средний вывод потенциометра — на A0, а не на какой-то цифровой пин.</li>
+    <li>Резистор стоит последовательно со светодиодом, а не параллельно.</li>
+  </ul>
+
+  <div class="callout ok">
+    <span class="tag">Совет</span>
+    <p>В Wokwi можно «потрогать» схему: запустить симуляцию и покрутить потенциометр мышью ещё до написания кода. Светодиод пока не будет реагировать (программы нет), но вы увидите, что ручка поворачивается, а щелчки по кнопке светодиода меняют его состояние — это значит, схема собрана и компоненты «живые».</p>
+  </div>
+</section>
+
+<div class="divider">Разбор кода</div>
+
+<!-- ═══════════════ РАЗБОР КОДА ═══════════════ -->
+<section id="code-walkthrough">
+  <h2><span class="num">VI</span>Разбор кода: каждая строка</h2>
+  <p>Ниже — полный скетч, разбитый на небольшие блоки. Для каждого блока дан код и объяснение каждой строки: что она делает, зачем нужна, что будет, если её убрать или изменить.</p>
+
+  <h3>Блок 1. Константы: настройки проекта</h3>
+
+  <div class="line-block">
+    <div class="num">1</div>
+    <div class="body">
+<pre><code>const uint8_t SENSOR_PIN = A0;</code></pre>
+      <p><strong>Что делает:</strong> создаёт постоянную (неизменяемую) переменную с именем <code>SENSOR_PIN</code> и присваивает ей значение <code>A0</code>.</p>
+      <p><strong>Разбор по частям:</strong></p>
+      <ul>
+        <li><code>const</code> — «это значение нельзя менять после объявления». Компилятор будет ругаться, если вы попытаетесь присвоить другое значение. Защита от случайных опечаток.</li>
+        <li><code>uint8_t</code> — тип данных: целое число без знака, занимает 1 байт (8 бит), диапазон 0…255. Для номеров пинов хватает с запасом. Экономит память по сравнению с обычным <code>int</code> (2 байта).</li>
+        <li><code>SENSOR_PIN</code> — имя переменной. По соглашению константы пишутся ЗАГЛАВНЫМИ буквами с подчёркиваниями.</li>
+        <li><code>= A0</code> — присваиваем значение. <code>A0</code> — это специальная константа, определённая в Arduino: она равна числу 14 (номер пина A0 в системе). Использование <code>A0</code> вместо <code>14</code> делает код понятнее.</li>
+      </ul>
+      <p><strong>Зачем:</strong> если вы захотите подключить датчик к A1 вместо A0, поменяете одну строку здесь — и весь код будет использовать новый пин. Если бы вы писали <code>analogRead(0)</code> в десяти местах, пришлось бы менять в десяти.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">2</div>
+    <div class="body">
+<pre><code>const uint8_t LED_PIN = 9;</code></pre>
+      <p><strong>Что делает:</strong> создаёт константу для номера пина, к которому подключён светодиод. У нас это D9.</p>
+      <p><strong>Обратите внимание:</strong> здесь цифра <code>9</code>, а не <code>D9</code>. В Arduino IDE пины D9, D8 и т. д. обозначаются просто числами: <code>9</code> — это D9. А <code>A0</code> — исключение, для аналоговых пинов есть отдельные константы. В Wokwi на схеме пины подписаны D9, но в коде это число 9.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">3</div>
+    <div class="body">
+<pre><code>const uint8_t BUZZER_PIN = 8;</code></pre>
+      <p><strong>Что делает:</strong> константа для пина зуммера. D8 → число 8.</p>
+      <p><strong>Могло быть иначе:</strong> зуммер можно подключить к любому цифровому пину, например 7 или 10. Главное — чтобы в коде и на схеме номер совпадал.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">4</div>
+    <div class="body">
+<pre><code>const uint32_t SAMPLE_PERIOD_MS = 250;</code></pre>
+      <p><strong>Что делает:</strong> задаёт период опроса датчика — 250 миллисекунд. То есть датчик читается 4 раза в секунду.</p>
+      <p><strong>Почему <code>uint32_t</code>:</strong> это беззнаковое целое на 32 бита, диапазон 0…4 294 967 295. Миллисекунды могут быть большими числами (например, 3 600 000 — час), поэтому нужен 32-битный тип. Обычный <code>int</code> на Arduino — 16 бит, максимум 32 767, его бы не хватило.</p>
+      <p><strong>Почему именно 250:</strong> для температуры 4 Гц — более чем достаточно (температура меняется медленно). Если бы мы измеряли вибрацию или звук, период был бы 1 мс (1 кГц).</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">5</div>
+    <div class="body">
+<pre><code>const uint32_t SERIAL_BAUD = 9600;</code></pre>
+      <p><strong>Что делает:</strong> задаёт скорость последовательного порта — 9600 бод (бит в секунду).</p>
+      <p><strong>Что такое бод:</strong> скорость передачи данных по проводу (или USB). 9600 — стандартная «медленная» скорость, достаточная для текстовых строк. Оба конца (микроконтроллер и компьютер) должны использовать одинаковую скорость, иначе в мониторе будет «кракозябра» или пустота.</p>
+      <p><strong>Можно быстрее:</strong> 115200 бод — стандарт для более быстрой передачи. В Wokwi и в Arduino IDE скорость выбирается в выпадающем списке монитора порта; главное — чтобы она совпадала с той, что в коде.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">6</div>
+    <div class="body">
+<pre><code>const uint8_t FILTER_SIZE = 8;</code></pre>
+      <p><strong>Что делает:</strong> задаёт размер «окна» скользящего среднего — 8 последних отсчётов.</p>
+      <p><strong>Зачем:</strong> сырые показания АЦП «дрожат» на ±1–2 единицы из-за шумов. Усреднение по 8 значениям уменьшает этот разброс примерно в 2,8 раза (√8). Это компромисс: больше — глаже, но медленнее реакция.</p>
+      <p><strong>Если поставить 1:</strong> усреднения не будет, фильтр просто пропускает значение насквозь. Если 100: данные будут очень гладкими, но система будет «тормозить» на 25 секунд (100 × 250 мс).</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">7–8</div>
+    <div class="body">
+<pre><code>const float TEMP_ON_C  = 40.0;
+const float TEMP_OFF_C = 45.0;</code></pre>
+      <p><strong>Что делают:</strong> два порога для гистерезиса. При температуре ниже 40 °C «нагреватель» включается, при температуре выше 45 °C — выключается.</p>
+      <p><strong>Что такое <code>float</code>:</strong> число с плавающей точкой (дробное). Занимает 4 байта, хранит значения вроде 40.0, 36.6, −12.5. Для целых порогов можно было взять <code>int</code>, но температура в коде будет дробной, и сравнение с <code>float</code> удобнее.</p>
+      <p><strong>Что такое гистерезис:</strong> разница между порогом включения и выключения. Если бы был один порог (40 °C), то при температуре ровно 40.0 °C система включалась бы и выключалась по десять раз в секунду — «дребезг». С двумя порогами между 40 и 45 °C система «держит» текущее состояние и не дёргается.</p>
+      <p><strong>Почему 5 градусов:</strong> для температуры это разумный запас. Для других величин гистерезис выбирают по физике процесса.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">9–12</div>
+    <div class="body">
+<pre><code>const float CAL_V1 = 1.0;
+const float CAL_T1 = 0.0;
+const float CAL_V2 = 4.0;
+const float CAL_T2 = 100.0;</code></pre>
+      <p><strong>Что делают:</strong> задают две реперные точки для двухточечной калибровки. «При напряжении 1.0 В считаем, что это 0 °C. При напряжении 4.0 В считаем, что это 100 °C».</p>
+      <p><strong>Зачем нужна калибровка:</strong> реальный датчик может выдавать не 0 В при 0 °C, а, скажем, 0.2 В. И не 5 В при 100 °C, а 4.8 В. Калибровка пересчитывает сырое напряжение в физическую величину с учётом этих отклонений.</p>
+      <p><strong>Как подобрать значения:</strong> в учебной задаче они заданы условием. В реальной системе вы бы поместили датчик в лёд (0 °C), записали напряжение, потом в кипяток (100 °C), записали второе — и подставили сюда.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">13–14</div>
+    <div class="body">
+<pre><code>const int RAW_MIN_VALID = 5;
+const int RAW_MAX_VALID = 1018;</code></pre>
+      <p><strong>Что делают:</strong> задают границы «правдоподобных» значений АЦП. Если код меньше 5 или больше 1018 — считаем, что датчик неисправен.</p>
+      <p><strong>Почему именно так:</strong> 10-битный АЦП выдаёт 0…1023. Значения на самых краях (0–4 и 1019–1023) почти всегда означают обрыв линии или короткое замыкание. Исправный потенциометр в крайних положениях тоже даёт 0 или 1023, поэтому границы чуть отступают от краёв.</p>
+      <p><strong>Альтернатива:</strong> можно проверять «не меняется ли значение N раз подряд» — тогда отлавливается «залипание». Но простая проверка диапазона — необходимый минимум.</p>
+    </div>
+  </div>
+
+  <h3>Блок 2. Глобальные переменные: состояние между вызовами</h3>
+
+  <div class="line-block">
+    <div class="num">15</div>
+    <div class="body">
+<pre><code>unsigned long lastSampleMs = 0;</code></pre>
+      <p><strong>Что делает:</strong> хранит момент последнего опроса датчика в миллисекундах с момента запуска платы.</p>
+      <p><strong>Почему глобальная:</strong> эта переменная должна «жить» между вызовами <code>loop()</code>. Если объявить её внутри <code>loop()</code>, она будет обнуляться каждый раз, и код подумает, что опрос ещё не делался.</p>
+      <p><strong>Что такое <code>unsigned long</code>:</strong> беззнаковое длинное целое, 32 бита. То же, что <code>uint32_t</code>, но по-старому. В Arduino <code>unsigned long</code> и <code>uint32_t</code> — одно и то же.</p>
+      <p><strong>Зачем <code>= 0</code>:</strong> при старте платы «последний опрос» был в момент 0. Это значит, что первый опрос произойдёт сразу, как только <code>millis()</code> вернёт значение ≥ 250 (то есть через 250 мс после старта).</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">16</div>
+    <div class="body">
+<pre><code>int filterBuf[FILTER_SIZE];</code></pre>
+      <p><strong>Что делает:</strong> создаёт массив из 8 целых чисел. Это «кольцевой буфер» для хранения последних отсчётов.</p>
+      <p><strong>Что такое массив:</strong> набор переменных одного типа, обращаются к ним по индексу: <code>filterBuf[0]</code>, <code>filterBuf[1]</code>, … <code>filterBuf[7]</code>. Индексы начинаются с нуля.</p>
+      <p><strong>Что такое кольцевой буфер:</strong> мы всегда пишем в одну и ту же позицию <code>filterIdx</code>, потом сдвигаем её по кругу. Так массив не растёт, но всегда хранит последние 8 значений. Это экономит память и время.</p>
+      <p><strong>Размер:</strong> определяется константой <code>FILTER_SIZE</code>, то есть 8. Компилятор подставит значение во время компиляции. Если поменять <code>FILTER_SIZE</code> на 16, массив автоматически станет на 16 элементов — менять саму строку не нужно.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">17</div>
+    <div class="body">
+<pre><code>uint8_t filterIdx = 0;</code></pre>
+      <p><strong>Что делает:</strong> индекс текущей позиции в буфере. Указывает, куда писать следующий отсчёт.</p>
+      <p><strong>Почему <code>uint8_t</code>:</strong> значения от 0 до 7 (или до 15, если увеличить <code>FILTER_SIZE</code>). Хватает байта. Для больших буферов (> 255) пришлось бы взять <code>uint16_t</code>.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">18</div>
+    <div class="body">
+<pre><code>long filterSum = 0;</code></pre>
+      <p><strong>Что делает:</strong> хранит сумму всех элементов буфера. Среднее = <code>filterSum / FILTER_SIZE</code>.</p>
+      <p><strong>Зачем отдельная сумма:</strong> чтобы не пересчитывать сумму всех 8 элементов на каждом цикле. При добавлении нового значения мы вычитаем самое старое и прибавляем новое — сумма всегда актуальна. Это экономит время процессора.</p>
+      <p><strong>Почему <code>long</code>:</strong> 8 значений × 1023 = 8184, в <code>int</code> (максимум 32 767) влезает, но если увеличить <code>FILTER_SIZE</code> до 100, уже нет. <code>long</code> — 32-битный, безопасно.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">19</div>
+    <div class="body">
+<pre><code>bool filterPrimed = false;</code></pre>
+      <p><strong>Что делает:</strong> флаг «буфер уже заполнен». <code>false</code> — нет, <code>true</code> — да.</p>
+      <p><strong>Зачем:</strong> в самом начале буфер содержит нули (мы его не инициализировали). Если сразу начать усреднять, среднее будет занижено: (0+0+0+0+0+0+0+512)/8 ≈ 64 вместо 512. При первом вызове мы заполним буфер первым же отсчётом — и среднее сразу будет правильным.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">20</div>
+    <div class="body">
+<pre><code>bool heaterOn = false;</code></pre>
+      <p><strong>Что делает:</strong> текущее состояние «нагревателя» — включён или выключен. Нужно, чтобы помнить состояние между циклами (для гистерезиса).</p>
+      <p><strong>Почему глобальная:</strong> если бы была локальной в <code>loop()</code>, то каждый цикл начинался бы с «выключено», и гистерезис не работал бы.</p>
+    </div>
+  </div>
+
+  <h3>Блок 3. Функции: маленькие кирпичики логики</h3>
+  <p>Хорошая практика — разбивать код на функции, каждая из которых делает одну вещь. Так проще читать и отлаживать. Ниже — пять вспомогательных функций и две стандартные (<code>setup</code> и <code>loop</code>).</p>
+
+  <div class="line-block">
+    <div class="num">21–23</div>
+    <div class="body">
+<pre><code>float rawToVoltage(int raw) {
+  return raw * (5.0f / 1023.0f);
+}</code></pre>
+      <p><strong>Что делает:</strong> превращает сырой код АЦП (0…1023) в напряжение (0…5 В).</p>
+      <p><strong>Разбор:</strong></p>
+      <ul>
+        <li><code>float</code> перед именем — тип возвращаемого значения: функция вернёт дробное число.</li>
+        <li><code>rawToVoltage</code> — имя. Читается как «raw to voltage» — «из сырого в напряжение».</li>
+        <li><code>(int raw)</code> — параметр: на вход подаётся целое число, внутри функции называется <code>raw</code>.</li>
+        <li><code>return</code> — вернуть результат. Вызвавший код получит его как значение.</li>
+        <li><code>raw * (5.0f / 1023.0f)</code> — формула. Суффикс <code>f</code> говорит компилятору, что это <code>float</code>, а не <code>double</code> (на Arduino <code>double</code> и <code>float</code> — одно и то же, но лучше явно).</li>
+      </ul>
+      <p><strong>Почему 1023, а не 1024:</strong> максимум 1023 соответствует опорному напряжению 5 В. Делим на 1023 — получаем точное соответствие. Многие пишут 1024, и это даёт небольшую ошибку на верхнем краю.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">24–26</div>
+    <div class="body">
+<pre><code>float calibrate(float voltage) {
+  return CAL_T1 + (voltage - CAL_V1) * (CAL_T2 - CAL_T1) / (CAL_V2 - CAL_V1);
+}</code></pre>
+      <p><strong>Что делает:</strong> по формуле прямой через две точки пересчитывает напряжение в температуру (или другую физическую величину).</p>
+      <p><strong>Формула:</strong> <code>y = y1 + (x − x1) · (y2 − y1) / (x2 − x1)</code>, где <code>x</code> — напряжение, <code>y</code> — температура. Подставляем константы, объявленные ранее.</p>
+      <p><strong>Проверка:</strong> если <code>voltage = CAL_V1 = 1.0</code>, второе слагаемое = 0, получаем <code>CAL_T1 = 0</code>. Если <code>voltage = CAL_V2 = 4.0</code>, коэффициент сокращается, получаем <code>CAL_T2 = 100</code>. Формула корректна на обеих реперных точках.</p>
+      <p><strong>Что если <code>CAL_V2 - CAL_V1 = 0</code>:</strong> деление на ноль. Поэтому реперные точки должны быть разными. Компилятор это не проверит — на вас ответственность.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">27–29</div>
+    <div class="body">
+<pre><code>bool rawIsValid(int raw) {
+  return raw > RAW_MIN_VALID && raw < RAW_MAX_VALID;
+}</code></pre>
+      <p><strong>Что делает:</strong> проверяет, что сырой код АЦП находится в допустимых пределах. Возвращает <code>true</code> (правда), если всё в порядке, и <code>false</code> (ложь), если нет.</p>
+      <p><strong>Разбор:</strong></p>
+      <ul>
+        <li><code>bool</code> — тип «логическое значение»: только <code>true</code> или <code>false</code>.</li>
+        <li><code>&amp;&amp;</code> — логическое «И». Оба условия должны быть истинны одновременно.</li>
+        <li><code>raw &gt; 5</code> — «больше 5». Если <code>raw</code> меньше или равно 5 — условие ложно.</li>
+        <li><code>raw &lt; 1018</code> — «меньше 1018». Если <code>raw</code> больше или равно 1018 — ложно.</li>
+      </ul>
+      <p><strong>Что будет при отказе датчика:</strong> при обрыве АЦП «висит» на 0 (или на максимуме, если подтянут к питанию). Функция вернёт <code>false</code>, и код поймёт: «данным верить нельзя».</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">30–45</div>
+    <div class="body">
+<pre><code>float updateFilter(int raw) {
+  if (!filterPrimed) {
+    for (uint8_t i = 0; i &lt; FILTER_SIZE; i++) {
+      filterBuf[i] = raw;
+    }
+    filterSum = (long)raw * FILTER_SIZE;
+    filterPrimed = true;
+    filterIdx = 0;
+  }
+
+  filterSum -= filterBuf[filterIdx];
+  filterBuf[filterIdx] = raw;
+  filterSum += raw;
+
+  filterIdx = (filterIdx + 1) % FILTER_SIZE;
+
+  return (float)filterSum / (float)FILTER_SIZE;
+}</code></pre>
+      <p><strong>Что делает:</strong> обновляет кольцевой буфер новым значением и возвращает скользящее среднее по <code>FILTER_SIZE</code> отсчётам.</p>
+
+      <h4>Часть 1: первичная инициализация</h4>
+      <ul>
+        <li><code>if (!filterPrimed)</code> — «если буфер ещё не заполнен». <code>!</code> — отрицание, «не».</li>
+        <li><code>for (uint8_t i = 0; i &lt; FILTER_SIZE; i++) { ... }</code> — цикл от 0 до 7. Заполняем все 8 ячеек первым же значением <code>raw</code>, чтобы среднее сразу было правильным (иначе оно было бы занижено из-за нулей).</li>
+        <li><code>filterSum = (long)raw * FILTER_SIZE;</code> — сумма 8 одинаковых значений. <code>(long)raw</code> — приведение типа: говорим компилятору «считай это как long, а не как int», чтобы не было переполнения при умножении.</li>
+        <li><code>filterPrimed = true;</code> — помечаем, что инициализация выполнена. Больше сюда не зайдём.</li>
+      </ul>
+
+      <h4>Часть 2: вытеснение старого значения</h4>
+      <ul>
+        <li><code>filterSum -= filterBuf[filterIdx];</code> — вычитаем из суммы значение, которое лежит в текущей позиции. Оно самое старое (его мы заменим).</li>
+        <li><code>filterBuf[filterIdx] = raw;</code> — записываем новое значение на его место.</li>
+        <li><code>filterSum += raw;</code> — добавляем новое значение к сумме. Теперь сумма актуальна.</li>
+      </ul>
+
+      <h4>Часть 3: сдвиг указателя</h4>
+      <ul>
+        <li><code>filterIdx = (filterIdx + 1) % FILTER_SIZE;</code> — сдвигаем указатель. <code>%</code> — остаток от деления. Когда <code>filterIdx</code> достигает 8, <code>8 % 8 = 0</code>, и указатель возвращается в начало. Так кольцо замыкается.</li>
+      </ul>
+
+      <h4>Часть 4: возврат среднего</h4>
+      <ul>
+        <li><code>return (float)filterSum / (float)FILTER_SIZE;</code> — делим сумму на количество. Приведение к <code>float</code> обязательно: если делить <code>long</code> на <code>int</code>, результат тоже будет целым, дробная часть потеряется. Например, 4095 / 8 = 511 (а не 511.875).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">46–57</div>
+    <div class="body">
+<pre><code>void updateHeater(float temperatureC) {
+  if (temperatureC &lt; TEMP_ON_C) {
+    heaterOn = true;
+  } else if (temperatureC &gt; TEMP_OFF_C) {
+    heaterOn = false;
+  }
+
+  digitalWrite(LED_PIN, heaterOn ? HIGH : LOW);
+  if (heaterOn) {
+    tone(BUZZER_PIN, 1000);
+  } else {
+    noTone(BUZZER_PIN);
+  }
+}</code></pre>
+      <p><strong>Что делает:</strong> управляет «нагревателем» (светодиодом и зуммером) с учётом гистерезиса.</p>
+      <p><strong>Разбор:</strong></p>
+      <ul>
+        <li><code>void</code> — функция ничего не возвращает. Просто выполняет действия.</li>
+        <li><code>if (temperatureC &lt; TEMP_ON_C)</code> — если температура ниже 40 °C, включаем (<code>heaterOn = true</code>).</li>
+        <li><code>else if (temperatureC &gt; TEMP_OFF_C)</code> — иначе, если температура выше 45 °C, выключаем.</li>
+        <li><strong>Если между 40 и 45</strong> — ни одно условие не срабатывает, <code>heaterOn</code> сохраняет предыдущее значение. Это и есть гистерезис.</li>
+        <li><code>digitalWrite(LED_PIN, heaterOn ? HIGH : LOW);</code> — подаёт на пин D9 либо 5 В (HIGH — светодиод горит), либо 0 В (LOW — не горит). Синтаксис <code>условие ? если_да : если_нет</code> — тернарный оператор, короткая форма if-else.</li>
+        <li><code>tone(BUZZER_PIN, 1000)</code> — встроенная функция Arduino: генерирует на пине D8 прямоугольный сигнал 1000 Гц. Зуммер пищит.</li>
+        <li><code>noTone(BUZZER_PIN)</code> — останавливает сигнал. Тишина.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">58–62</div>
+    <div class="body">
+<pre><code>void safeShutdown() {
+  heaterOn = false;
+  digitalWrite(LED_PIN, LOW);
+  noTone(BUZZER_PIN);
+}</code></pre>
+      <p><strong>Что делает:</strong> аварийное выключение нагревателя. Вызывается при недостоверных данных от датчика.</p>
+      <p><strong>Почему важно:</strong> если датчик сломался и выдаёт, например, 0 (обрыв), то без этой защиты система решит, что «температура 0 °C, надо греть» — и включит нагреватель на полную. В реальной системе это может привести к пожару. Поэтому при любом сомнении в данных нагрузка отключается.</p>
+      <p><strong>Действия:</strong> сбрасываем флаг состояния, гасим светодиод, выключаем звук.</p>
+    </div>
+  </div>
+
+  <h3>Блок 4. <code>setup()</code>: что делается один раз при старте</h3>
+
+  <div class="line-block">
+    <div class="num">63–73</div>
+    <div class="body">
+<pre><code>void setup() {
+  Serial.begin(SERIAL_BAUD);
+
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  Serial.println(F("time_ms,raw,voltage,temp_c,heater,sensor_ok"));
+}</code></pre>
+      <p><strong>Что делает <code>setup()</code>:</strong> это специальная функция, которую Arduino вызывает <strong>один раз</strong> при старте платы (или после нажатия кнопки Reset). Здесь размещают инициализацию: настройку пинов, открытие порта, вывод заголовков.</p>
+      <p><strong>Разбор строк:</strong></p>
+      <ul>
+        <li><code>Serial.begin(SERIAL_BAUD);</code> — открывает последовательный порт на скорости 9600 бод. С этого момента можно писать в порт через <code>Serial.print()</code>. Если забыть эту строку, в мониторе ничего не появится.</li>
+        <li><code>pinMode(LED_PIN, OUTPUT);</code> — говорит Arduino: «пин D9 будет выходом, мы будем подавать на него сигнал». Есть три режима: <code>OUTPUT</code> (выход, управляем), <code>INPUT</code> (вход, читаем), <code>INPUT_PULLUP</code> (вход с подтяжкой к питанию).</li>
+        <li><code>pinMode(BUZZER_PIN, OUTPUT);</code> — то же для D8.</li>
+        <li><code>Serial.println(F("time_ms,raw,voltage,temp_c,heater,sensor_ok"));</code> — печатает заголовок CSV. <code>println</code> после строки добавляет перевод строки (<code>\r\n</code>).</li>
+        <li><code>F("...")</code> — макрос, который хранит строку во флеш-памяти, а не в SRAM. На Uno SRAM всего 2 КБ, поэтому длинные строки лучше держать во флеше. На коротких строках экономия незаметна, но привычка полезная.</li>
+      </ul>
+      <div class="callout info">
+        <span class="tag">Почему заголовок именно здесь</span>
+        <p>Заголовок должен напечататься ровно один раз — в начале. Если бы он был в <code>loop()</code>, он повторялся бы перед каждой строкой данных и ломал CSV. <code>setup()</code> — идеальное место.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Блок 5. <code>loop()</code>: главный цикл</h3>
+
+  <div class="line-block">
+    <div class="num">74–80</div>
+    <div class="body">
+<pre><code>void loop() {
+  unsigned long now = millis();
+
+  if (now - lastSampleMs &lt; SAMPLE_PERIOD_MS) {
+    return;
+  }
+  lastSampleMs = now;</code></pre>
+      <p><strong>Что делает <code>loop()</code>:</strong> эта функция вызывается <strong>бесконечно</strong>, одна за другой, пока плата включена. Вся основная работа происходит здесь.</p>
+      <p><strong>Разбор:</strong></p>
+      <ul>
+        <li><code>unsigned long now = millis();</code> — получаем текущее время в миллисекундах с момента старта. Функция <code>millis()</code> встроена в Arduino и работает через аппаратный таймер.</li>
+        <li><code>if (now - lastSampleMs &lt; SAMPLE_PERIOD_MS)</code> — если с последнего опроса прошло меньше 250 мс, то ещё рано.</li>
+        <li><code>return;</code> — выходим из <code>loop()</code> немедленно. Arduino сразу вызовет её снова. Это «пустой» проход цикла: мы не блокируем процессор, а просто быстро проверяем время и выходим.</li>
+        <li><code>lastSampleMs = now;</code> — запоминаем момент, когда начинаем новый опрос. Следующая итерация будет ждать ещё 250 мс.</li>
+      </ul>
+      <div class="callout warn">
+        <span class="tag">Почему не <code>delay(250)</code></span>
+        <p><code>delay()</code> останавливает процессор на 250 мс. В это время он не может делать ничего другого. В простом проекте с одним датчиком это не критично, но плохая практика: стоит добавить второй датчик или кнопку — и всё сломается. Неблокирующий подход с <code>millis()</code> — стандарт для качественного кода.</p>
+      </div>
+      <div class="callout note">
+        <span class="tag">Почему <code>now - lastSampleMs</code>, а не <code>now &gt; lastSampleMs + period</code></span>
+        <p>Через 49 дней <code>millis()</code> переполнится и вернётся к нулю. Выражение <code>now &gt; lastSample + 250</code> после переполнения сломается (получим огромное <code>lastSample</code>, больше любого <code>now</code>). А разность <code>now - lastSample</code> работает корректно даже с переполнением благодаря модульной арифметике. Для учебных задач это неважно, но привычка правильная.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">81–82</div>
+    <div class="body">
+<pre><code>  int raw = analogRead(SENSOR_PIN);
+  bool sensorOk = rawIsValid(raw);</code></pre>
+      <p><strong>Что делает:</strong> читает сырое значение с аналогового пина A0 и сразу проверяет достоверность.</p>
+      <p><strong>Разбор:</strong></p>
+      <ul>
+        <li><code>analogRead(SENSOR_PIN)</code> — встроенная функция: запускает АЦП, ждёт окончания преобразования (~100 мкс) и возвращает код 0…1023. Это блокирующая операция, но короткая.</li>
+        <li><code>int raw = ...</code> — сохраняем результат в переменную <code>raw</code>. Тип <code>int</code> здесь подходит: значения 0…1023.</li>
+        <li><code>rawIsValid(raw)</code> — вызываем нашу функцию проверки. Результат (<code>true</code>/<code>false</code>) сохраняется в <code>sensorOk</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">83–85</div>
+    <div class="body">
+<pre><code>  float filteredRaw = updateFilter(raw);
+  float voltage = rawToVoltage(filteredRaw);
+  float tempC = calibrate(voltage);</code></pre>
+      <p><strong>Что делает:</strong> прогоняет сырое значение через три этапа обработки: фильтрацию → пересчёт в напряжение → калибровку в температуру.</p>
+      <p><strong>Почему по шагам, а не одной формулой:</strong> каждый этап делает одну вещь и может быть проверен отдельно. Если что-то пойдёт не так, вы точно знаете, на каком этапе. И можно легко поменять один этап (например, заменить фильтр), не трогая остальные.</p>
+      <p><strong>Обратите внимание:</strong> фильтр обновляется <strong>всегда</strong>, даже если данные недостоверны. Это сделано специально: когда датчик восстановится, фильтр не будет «помнить» аварийное значение слишком долго.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">86–90</div>
+    <div class="body">
+<pre><code>  if (sensorOk) {
+    updateHeater(tempC);
+  } else {
+    safeShutdown();
+  }</code></pre>
+      <p><strong>Что делает:</strong> если данные достоверны — управляем нагревателем по температуре; если нет — аварийно выключаем всё.</p>
+      <p><strong>Почему порядок важен:</strong> проверка достоверности <strong>до</strong> управления. Если бы мы сначала включили нагреватель по «залипшему» значению, а потом проверили — была бы секунда опасной работы.</p>
+    </div>
+  </div>
+
+  <div class="line-block">
+    <div class="num">91–97</div>
+    <div class="body">
+<pre><code>  Serial.print(now);                Serial.print(',');
+  Serial.print(raw);                Serial.print(',');
+  Serial.print(voltage, 3);         Serial.print(',');
+  Serial.print(tempC, 2);           Serial.print(',');
+  Serial.print(heaterOn ? 1 : 0);   Serial.print(',');
+  Serial.println(sensorOk ? 1 : 0);
+}</code></pre>
+      <p><strong>Что делает:</strong> формирует одну строку CSV и отправляет её в последовательный порт.</p>
+      <p><strong>Разбор:</strong></p>
+      <ul>
+        <li><code>Serial.print(x)</code> — печатает значение <code>x</code> <strong>без</strong> перевода строки.</li>
+        <li><code>Serial.println(x)</code> — печатает значение <code>x</code> <strong>с</strong> переводом строки (<code>\r\n</code>). Завершает строку CSV.</li>
+        <li><code>Serial.print(',')</code> — печатает запятую. Так разделяются поля CSV.</li>
+        <li><code>Serial.print(voltage, 3)</code> — второй аргумент <code>3</code> говорит: «напечатай 3 знака после запятой». Без него было бы 2 знака по умолчанию. Фиксированная точность важна, чтобы pandas и Excel одинаково разбирали файл.</li>
+        <li><code>Serial.print(tempC, 2)</code> — 2 знака после запятой (температура до сотых).</li>
+        <li><code>heaterOn ? 1 : 0</code> — превращает <code>true</code>/<code>false</code> в <code>1</code>/<code>0</code>. В CSV удобнее числа, чем слова.</li>
+        <li>Последний <code>Serial.println(sensorOk ? 1 : 0);</code> завершает строку. Закрывающая фигурная скобка <code>}</code> закрывает <code>loop()</code>.</li>
+      </ul>
+      <div class="callout tip">
+        <span class="tag">Что должно получиться</span>
+        <p>В мониторе порта появятся строки вроде:<br>
+        <code>1520,512,2.502,50.10,0,1</code><br>
+        Шесть полей, разделённых запятыми. Заголовок сверху — один раз. Всё готово к копированию в CSV.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">Справочные разделы</div>
+
+<!-- ═══════════════ СЛОВАРЬ ═══════════════ -->
+<section id="glossary">
+  <h2><span class="num">VII</span>Словарь терминов</h2>
+  <dl class="glossary">
+    <dt>Скетч</dt>
+    <dd>Программа для Arduino. Название пошло от «наброска» — код в Arduino IDE пишется и сразу загружается в плату.</dd>
+
+    <dt>Пин</dt>
+    <dd>Металлический контакт на плате. Бывают пины питания (5V, GND), аналоговые входы (A0…A5), цифровые (0…13).</dd>
+
+    <dt>GND (земля)</dt>
+    <dd>Общая точка с нулевым потенциалом. Все компоненты должны быть соединены с землёй — иначе ток не потечёт и схема не заработает.</dd>
+
+    <dt>АЦП</dt>
+    <dd>Аналого-цифровой преобразователь. Превращает напряжение (0…5 В) в число (0…1023). 10-битный — значит, 2¹⁰ = 1024 уровня.</dd>
+
+    <dt>Разрядность</dt>
+    <dd>Количество бит в АЦП или в числе. 10-битный АЦП даёт 1024 значения; 12-битный — 4096 (точнее в 4 раза).</dd>
+
+    <dt>Опорное напряжение</dt>
+    <dd>Напряжение, с которым АЦП сравнивает вход. По умолчанию на Arduino — 5 В. Если подать на вход больше, код «насытится» на 1023.</dd>
+
+    <dt>ШИМ (PWM)</dt>
+    <dd>Широтно-импульсная модуляция. Способ выдать «промежуточное» напряжение, быстро переключая пин между 0 и 5 В. Используется для яркости светодиодов и скорости моторов.</dd>
+
+    <dt>Бод (baud)</dt>
+    <dd>Скорость передачи данных по последовательному порту. 9600 бод ≈ 9600 бит/с ≈ 960 байт/с. Должна совпадать на обоих концах.</dd>
+
+    <dt>Serial Monitor</dt>
+    <dd>Окно в Arduino IDE (или в Wokwi), где видно всё, что программа напечатала через <code>Serial.print()</code>.</dd>
+
+    <dt>Гистерезис</dt>
+    <dd>Разница между порогом включения и выключения. Защищает от «дребезга» на границе срабатывания.</dd>
+
+    <dt>Кольцевой буфер</dt>
+    <dd>Массив фиксированного размера, в который записывают по кругу. Старые данные автоматически вытесняются новыми. Используется для скользящего среднего.</dd>
+
+    <dt>Скользящее среднее</dt>
+    <dd>Среднее по последним N отсчётам. Обновляется при каждом новом значении. Уменьшает шум, но замедляет реакцию.</dd>
+
+    <dt>Калибровка</dt>
+    <dd>Процедура пересчёта сырых показаний датчика в физическую величину с учётом его индивидуальных отклонений.</dd>
+
+    <dt>Неблокирующий код</dt>
+    <dd>Код, который не задерживает процессор надолго. Вместо <code>delay()</code> использует <code>millis()</code> и быстрые проверки.</dd>
+
+    <dt>CSV</dt>
+    <dd>Comma-Separated Values — текстовый формат, где каждая строка — один набор данных, поля разделены запятыми. Открывается в Excel, pandas, любом языке программирования.</dd>
+
+    <dt>Отказ датчика</dt>
+    <dd>Ситуация, когда датчик выдаёт недостоверные данные: обрыв, короткое замыкание, «залипание». Должен обнаруживаться в коде.</dd>
+  </dl>
+</section>
+
+<!-- ═══════════════ ОШИБКИ НОВИЧКА ═══════════════ -->
+<section id="mistakes">
+  <h2><span class="num">VIII</span>Типичные ошибки новичка</h2>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 1. Забыли GND</span>
+    <p>Схема выглядит собранной, питание подано, но ничего не работает. Чаще всего — нет общей земли. Каждый компонент, у которого есть вывод GND, должен быть соединён с GND платы. Без этого ток не потечёт.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 2. Забыли <code>pinMode(…, OUTPUT)</code></span>
+    <p>Светодиод подключён, в коде есть <code>digitalWrite</code>, но не горит. Причина — пин не объявлен выходом. По умолчанию все цифровые пины — входы, и <code>digitalWrite</code> на входе почти не влияет ни на что.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 3. Не та скорость порта</span>
+    <p>В коде <code>Serial.begin(9600)</code>, а в мониторе выбрано 115200. Результат — «кракозябры» или пустота. Скорости должны совпадать.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 4. <code>delay()</code> в <code>loop()</code></span>
+    <p>Скетч работает, но ничего не реагирует мгновенно: кнопка не нажимается, второй датчик не опрашивается. Причина — процессор стоит в <code>delay()</code>. Решение — <code>millis()</code>.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 5. Локальная переменная вместо глобальной</span>
+    <p>Переменная <code>lastSampleMs</code> объявлена внутри <code>loop()</code> — и каждый цикл начинается с 0. Опрос идёт непрерывно, телеметрия «захлёбывается». Всё, что должно жить между вызовами, — глобально.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 6. Массив и его размер</span>
+    <p><code>int buf[8]</code>; обращение к <code>buf[8]</code> — это уже за пределами массива (индексы 0…7). В лучшем случае — мусор в данных, в худшем — падение или повреждение памяти. При работе с кольцевым буфером всегда используйте <code>% FILTER_SIZE</code>.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 7. Нет резистора у светодиода</span>
+    <p>Подключили светодиод напрямую к 5 В — он вспыхнул и погас навсегда. Или сжёг пин микроконтроллера. Всегда ставьте токоограничивающий резистор.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 8. Заголовок CSV в цикле</span>
+    <p>Заголовок напечатан в <code>loop()</code>, и CSV выглядит так:<br>
+    <code>time_ms,raw,...</code><br>
+    <code>250,512,...</code><br>
+    <code>time_ms,raw,...</code><br>
+    <code>500,514,...</code><br>
+    Pandas это не разберёт. Заголовок — только в <code>setup()</code>.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 9. Сравнение с плавающей точкой «в лоб»</span>
+    <p><code>if (voltage == 2.5)</code> почти никогда не сработает: <code>2.5</code> как <code>float</code> может быть <code>2.4999999</code>. Сравнивайте с допуском: <code>if (fabs(voltage - 2.5) &lt; 0.01)</code>. Или сравнивайте целые коды АЦП.</p>
+  </div>
+
+  <div class="callout danger">
+    <span class="tag">Ошибка 10. Игнорирование отказа датчика</span>
+    <p>Обрыв линии даёт <code>raw = 0</code>. Если код интерпретирует это как «температура 0 °C» и включает нагреватель — это опасно в реальной системе. Всегда проверяйте достоверность.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Учебное пособие по Arduino для начинающих · Сбор телеметрии на микроконтроллере · Разбор каждой строки и каждого компонента · Светлая тема
+</footer>
+
+</body>
+</html>

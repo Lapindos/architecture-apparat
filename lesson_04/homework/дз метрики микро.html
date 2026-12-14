@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Две задачи на отработку темы «Сбор телеметрии на микроконтроллере»</title>
+<style>
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: #efefef;
+    color: #111;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 24px auto;
+    background: #fff;
+    padding: 48px 64px 56px;
+    box-shadow: 0 0 4px rgba(0,0,0,0.12);
+  }
+
+  /* ── Титульный блок ── */
+  .titleblock {
+    border: 1px solid #888;
+    padding: 28px 32px 24px;
+    margin-bottom: 34px;
+    text-align: center;
+  }
+  .titleblock .org {
+    font-size: 13.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .titleblock .kind {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .titleblock .disc {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .titleblock .topic {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 24px;
+    line-height: 1.35;
+  }
+  .titleblock .who {
+    font-size: 14.5px;
+    text-align: left;
+    display: inline-block;
+    line-height: 1.9;
+  }
+  .titleblock .who span { display: inline-block; min-width: 210px; }
+  .titleblock .year {
+    margin-top: 22px;
+    font-size: 14.5px;
+  }
+
+  /* ── Заголовки ── */
+  h1 {
+    font-size: 17px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 16px;
+    font-weight: bold;
+  }
+  h2 {
+    font-size: 16px;
+    margin: 34px 0 12px;
+    font-weight: bold;
+    border-bottom: 1px solid #bbb;
+    padding-bottom: 4px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 15px;
+    margin: 22px 0 8px;
+    font-weight: bold;
+    page-break-after: avoid;
+  }
+
+  /* ── Текст ── */
+  p {
+    margin: 0 0 10px;
+    text-align: justify;
+    text-indent: 1.25cm;
+    hyphens: auto;
+  }
+  p.noindent { text-indent: 0; }
+
+  ul, ol {
+    margin: 0 0 12px 1.25cm;
+    padding-left: 18px;
+  }
+  li { margin-bottom: 5px; text-align: justify; }
+
+  /* ── Содержание ── */
+  .toc { margin: 0 0 26px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin-bottom: 3px; }
+  .toc ol ol { margin: 3px 0 8px 22px; }
+  .toc a {
+    color: #000;
+    text-decoration: none;
+    border-bottom: 1px dotted #999;
+  }
+  .toc a:hover { border-bottom-style: solid; }
+
+  /* ── Формулы ── */
+  .formula {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 12px 0 14px 1.25cm;
+    font-family: "Cambria Math", Georgia, serif;
+    font-style: italic;
+    font-size: 15.5px;
+  }
+  .formula .num { font-style: normal; font-family: inherit; }
+
+  /* ── Листинги и код ── */
+  pre {
+    background: #f7f7f7;
+    border: 1px solid #c9c9c9;
+    padding: 10px 14px;
+    margin: 8px 0 6px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; padding: 0; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    background: #f2f2f2;
+    padding: 0 3px;
+  }
+  .listing-cap {
+    font-size: 13.5px;
+    margin: 14px 0 4px;
+    text-indent: 0;
+  }
+
+  /* ── Таблицы ── */
+  .table-cap {
+    font-size: 13.5px;
+    margin: 16px 0 5px;
+    text-indent: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #555;
+    padding: 5px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { font-weight: bold; background: #f4f4f4; }
+
+  /* ── Примечание ── */
+  .note {
+    border-left: 3px solid #999;
+    background: #fafafa;
+    padding: 7px 14px;
+    margin: 10px 0 14px;
+    font-size: 14.5px;
+    text-indent: 0;
+  }
+  .note b { font-weight: bold; }
+  .note .tag {
+    display: block;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #555;
+    margin-bottom: 3px;
+  }
+
+  /* ── Карточка задачи ── */
+  .task {
+    border: 1px solid #bbb;
+    padding: 18px 22px 14px;
+    margin: 22px 0 26px;
+    page-break-inside: avoid;
+  }
+  .task-head {
+    font-size: 15.5px;
+    font-weight: bold;
+    margin: 0 0 10px;
+    text-indent: 0;
+  }
+  .task-head .n {
+    display: inline-block;
+    min-width: 22px;
+  }
+  .meta {
+    font-size: 13.5px;
+    color: #444;
+    margin: -4px 0 12px;
+    text-indent: 0;
+    font-style: italic;
+  }
+
+  /* ── Чек-лист ── */
+  .checklist { list-style: none; margin: 0 0 12px 1.25cm; padding: 0; }
+  .checklist li {
+    padding-left: 24px;
+    position: relative;
+    margin-bottom: 5px;
+    text-align: justify;
+  }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #666;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  /* ── Подвал ── */
+  footer {
+    margin-top: 40px;
+    padding-top: 12px;
+    border-top: 1px solid #ccc;
+    font-size: 12.5px;
+    color: #555;
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .page { margin: 0; padding: 26px 18px 40px; box-shadow: none; }
+    .titleblock { padding: 22px 16px; }
+    .titleblock .who span { min-width: 140px; }
+    .task { padding: 14px 16px 10px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; padding: 0; max-width: none; box-shadow: none; }
+    a { color: #000; }
+    .toc a { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════════ ТИТУЛЬНЫЙ БЛОК ═══════════════ -->
+  <div class="titleblock">
+    <div class="topic">Две задачи на отработку темы<br>«Сбор телеметрии на микроконтроллере»</div>
+    <div class="who">
+      <div><span>Составил:</span> студент группы __________</div>
+      <div><span></span>_______________________ (Ф.И.О.)</div>
+    </div>
+    <div class="year">2025 г.</div>
+  </div>
+
+  <!-- ═══════════════ СОДЕРЖАНИЕ ═══════════════ -->
+  <h1>Содержание</h1>
+  <div class="toc">
+    <ol>
+      <li><a href="#intro">Пояснительная записка</a></li>
+      <li><a href="#task1">Задача 1. Термостат с калибровкой и защитой от обрыва</a>
+        <ol>
+          <li><a href="#t1-cond">Условие</a></li>
+          <li><a href="#t1-check">Что проверить в отчёте</a></li>
+          <li><a href="#t1-hint">Подсказка по коду</a></li>
+          <li><a href="#t1-exp">Ожидаемый результат</a></li>
+        </ol>
+      </li>
+      <li><a href="#task2">Задача 2. Два датчика, разные уровни питания</a>
+        <ol>
+          <li><a href="#t2-cond">Условие</a></li>
+          <li><a href="#t2-check">Что проверить в отчёте</a></li>
+          <li><a href="#t2-hint">Подсказка по делителю и таймерам</a></li>
+          <li><a href="#t2-exp">Ожидаемый результат</a></li>
+        </ol>
+      </li>
+      <li><a href="#criteria">Критерии оценки</a></li>
+      <li><a href="#refs">Список использованных источников</a></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════ ПОЯСНИТЕЛЬНАЯ ЗАПИСКА ═══════════════ -->
+  <h1 id="intro">Пояснительная записка</h1>
+  <p>Предлагаемые две задачи предназначены для закрепления материала по теме «Сбор телеметрии на микроконтроллере». Каждая задача построена так, чтобы охватить все семь теоретических вопросов: согласование уровней, выбор частоты опроса, подавление шума, калибровку, ведение журнала в формате CSV, обработку отказа датчика и учёт аппаратных ограничений микроконтроллера.</p>
+  <p>Обе задачи выполняются в том же онлайн-симуляторе Wokwi (wokwi.com), что и практическая работа по теме, поэтому не требуют физического оборудования. В конце каждой задачи приведены фрагменты кода с пояснениями — их следует рассматривать как отправную точку, а не готовое решение: часть кода намеренно опущена, чтобы студент самостоятельно реализовал недостающие места и показал их в отчёте.</p>
+
+  <!-- ═══════════════ ЗАДАЧА 1 ═══════════════ -->
+  <h1 id="task1">Задача 1</h1>
+
+  <div class="task">
+    <p class="task-head"><span class="n">1.</span>Термостат с калибровкой и защитой от обрыва</p>
+    <p class="meta">Темы: частота опроса · шум · калибровка · отказ датчика · CSV</p>
+
+    <h3 id="t1-cond">Условие</h3>
+    <p>В симуляторе Wokwi собрать устройство на Arduino Uno, имитирующее термостат. В роли датчика температуры — потенциометр на входе <b>A0</b>: диапазон 0…5&nbsp;В условно соответствует 0…100&nbsp;°C. Требуется реализовать следующее.</p>
+    <ol>
+      <li>Опрашивать датчик <b>ровно 4 раза в секунду</b> (период 250&nbsp;мс), но <b>не через <code>delay()</code></b> — использовать сравнение с <code>millis()</code>.</li>
+      <li>Сглаживать показания <b>скользящим средним по 8 отсчётам</b>.</li>
+      <li>Выполнить <b>двухточечную калибровку</b>: при напряжении 1,0&nbsp;В на входе считать, что это 0&nbsp;°C; при 4,0&nbsp;В — 100&nbsp;°C. Применить формулу двухточечной калибровки из теории.</li>
+      <li>Управлять светодиодом и зуммером как нагревателем: включать при температуре <b>ниже 40&nbsp;°C</b>, выключать при <b>выше 45&nbsp;°C</b> (гистерезис 5&nbsp;°C, чтобы не было дребезга на границе).</li>
+      <li>Передавать в последовательный порт строки CSV с заголовком: <code>time_ms,raw,voltage,temp_c,heater,sensor_ok</code>.</li>
+      <li>Обнаруживать обрыв линии датчика (значение <code>raw = 0</code> или <code>raw = 1023</code>) и в этом случае <b>не включать нагреватель</b>, а в поле <code>sensor_ok</code> записывать <code>0</code>.</li>
+      <li>Сохранить 30–40&nbsp;с лога в файл <code>telemetry.csv</code> и построить в Python график зависимости <code>temp_c</code> от времени с горизонтальными линиями порогов 40 и 45&nbsp;°C.</li>
+    </ol>
+
+    <h3 id="t1-check">Что проверить в отчёте</h3>
+    <div class="table-cap">Таблица 1.1 – Соответствие теории и действий в задаче 1</div>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Пункт теории</th><th>Как проявляется в задаче</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Частота опроса</td><td>4&nbsp;Гц; в отчёте пояснить, почему для температуры этого достаточно</td></tr>
+        <tr><td>Шум данных</td><td>Показать разброс <code>raw</code> до и после скользящего среднего</td></tr>
+        <tr><td>Калибровка</td><td>Привести оба реперных отсчёта и итоговую формулу</td></tr>
+        <tr><td>Отказ датчика</td><td>Показать строки с <code>sensor_ok = 0</code> и отсутствие включения нагревателя</td></tr>
+        <tr><td>CSV</td><td>Фрагмент файла и объяснение полей</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="t1-hint">Подсказка по коду</h3>
+    <p class="noindent">Ниже приведён фрагмент, в котором опущены инициализация <code>Serial</code> и вывод заголовка CSV в <code>setup()</code> — их следует дописать самостоятельно.</p>
+
+    <div class="listing-cap">Листинг 1.1 – Фрагмент программы термостата</div>
+<pre><code>const int N = 8;
+int  buf[N];  int idx = 0;  long sum = 0;
+
+float calibrate(int raw) {
+  float v = raw * 5.0 / 1023.0;
+  // две реперные точки: (1,0 В → 0 °C), (4,0 В → 100 °C)
+  return 0.0 + (v - 1.0) * (100.0 - 0.0) / (4.0 - 1.0);
+}
+
+bool heater = false;
+unsigned long last = 0;
+
+void loop() {
+  if (millis() - last &lt; 250) return;
+  last = millis();
+
+  int raw = analogRead(A0);
+  sum -= buf[idx];  buf[idx] = raw;  sum += raw;  idx = (idx + 1) % N;
+  float avgRaw = sum / (float)N;
+
+  bool  ok = (raw &gt; 5 &amp;&amp; raw &lt; 1018);
+  float t  = calibrate(avgRaw);
+
+  if (ok) {
+    if (t &lt; 40.0)       heater = true;
+    else if (t &gt; 45.0)  heater = false;
+  } else {
+    heater = false;            // защита: при отказе нагреватель выключен
+  }
+
+  digitalWrite(9, heater ? HIGH : LOW);
+  if (heater) tone(8, 1000); else noTone(8);
+
+  Serial.print(millis());                  Serial.print(",");
+  Serial.print(raw);                       Serial.print(",");
+  Serial.print(avgRaw * 5.0 / 1023.0, 3);  Serial.print(",");
+  Serial.print(t, 2);                      Serial.print(",");
+  Serial.print(heater ? 1 : 0);            Serial.print(",");
+  Serial.println(ok ? 1 : 0);
+}
+</code></pre>
+
+    <h3 id="t1-exp">Ожидаемый результат</h3>
+    <ul>
+      <li>При медленном вращении потенциометра светодиод включается около 40&nbsp;°C и выключается около 45&nbsp;°C — без частых переключений на границе.</li>
+      <li>При отключении среднего вывода потенциометра в логе идут строки с <code>sensor_ok = 0</code>, <code>heater = 0</code>, светодиод гаснет.</li>
+      <li>На графике видны две горизонтальные линии порогов и «ступенька» гистерезиса, а также разброс значений <code>temp_c</code> до и после усреднения.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════ ЗАДАЧА 2 ═══════════════ -->
+  <h1 id="task2">Задача 2</h1>
+
+  <div class="task">
+    <p class="task-head"><span class="n">2.</span>Два датчика, разные уровни питания</p>
+    <p class="meta">Темы: согласование уровней · две частоты опроса · шум · отказ датчика · аппаратные ограничения</p>
+
+    <h3 id="t2-cond">Условие</h3>
+    <p>Устройство должно одновременно снимать показания с <b>двух датчиков</b>:</p>
+    <ul>
+      <li><b>Датчик A</b> — аналоговый, питание 5&nbsp;В, подключён к <b>A0</b> (как в практической работе);</li>
+      <li><b>Датчик B</b> — цифровой, питание <b>3,3&nbsp;В</b>, выдаёт сигнал «норма / тревога» на <b>D2</b>. По условию задачи напрямую подключать его к Arduino Uno нельзя.</li>
+    </ul>
+    <p>Требуется реализовать следующее.</p>
+    <ol>
+      <li>Нарисовать (или собрать в Wokwi) <b>схему согласования уровней</b> для линии «датчик B → D2». Обосновать выбор: делитель напряжения на резисторах или двунаправленный level shifter. В отчёте привести расчёт номиналов делителя так, чтобы на входе D2 было не более 3,3&nbsp;В при выходе датчика 3,3&nbsp;В.</li>
+      <li>В коде опрашивать оба датчика с <b>разной частотой</b>: аналоговый — 2&nbsp;Гц, цифровой — <b>20&nbsp;Гц</b>. Реализовать это <b>двумя независимыми таймерами</b> на <code>millis()</code>.</li>
+      <li>При тревоге от датчика B включать <b>зуммер</b> и записывать в CSV поле <code>alarm_b = 1</code>. Аналоговый датчик при этом продолжает опрашиваться.</li>
+      <li>В CSV писать строки: <code>time_ms,raw_a,voltage_a,alarm_b,sensor_a_ok</code>.</li>
+      <li>Проверить в симуляторе <b>отказ датчика A</b> (обрыв) и <b>отказ датчика B</b> (линия «висит» на 3,3&nbsp;В через подтяжку). Показать, что система различает эти два состояния.</li>
+      <li>Обработать CSV в Python: посчитать <b>долю времени в тревоге</b> по датчику B и <b>средний разброс</b> <code>raw_a</code> за время тревоги и вне её. Сделать вывод, влияет ли тревога B на шум канала A.</li>
+    </ol>
+
+    <h3 id="t2-check">Что проверить в отчёте</h3>
+    <div class="table-cap">Таблица 2.1 – Соответствие теории и действий в задаче 2</div>
+    <table>
+      <thead>
+        <tr><th style="width:34%">Пункт теории</th><th>Как проявляется в задаче</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Согласование уровней</td><td>Расчёт делителя или обоснование применимости level shifter</td></tr>
+        <tr><td>Частота опроса</td><td>Два независимых таймера; пояснить, почему частоты разные</td></tr>
+        <tr><td>Шум данных</td><td>Сравнить разброс <code>raw_a</code> в спокойном режиме и при тревоге</td></tr>
+        <tr><td>Отказ датчика</td><td>Показать, как отличаются «обрыв A» и «залипание B»</td></tr>
+        <tr><td>Аппаратные ограничения</td><td>Указать, что D2 — вход 5-вольтовой логики, обосновать совместимость</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="t2-hint">Подсказка по делителю и таймерам</h3>
+    <p>Датчик B питается от 3,3&nbsp;В, поэтому его выходной сигнал заведомо не превышает 3,3&nbsp;В. Вход D2 у Arduino Uno имеет порог логической единицы около 3,0&nbsp;В и допускает до 5,5&nbsp;В, поэтому прямое подключение здесь <b>допустимо</b>, а делитель не требуется. В отчёте это нужно показать расчётом, а не угадать. Делитель был бы обязателен в обратной ситуации — если бы 5-вольтовый датчик подключался к 3,3-вольтовому входу (например, ESP32). Тогда номиналы считались бы по формуле:</p>
+
+    <div class="formula">
+      <span>V<sub>out</sub> = V<sub>in</sub> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)</span>
+      <span class="num">(2.1)</span>
+    </div>
+
+    <p>Например, при V<sub>in</sub> = 5,0&nbsp;В и желаемом V<sub>out</sub> ≤ 3,3&nbsp;В отношение R<sub>1</sub>/R<sub>2</sub> ≈ 0,515; подойдут R<sub>1</sub> = 1,2&nbsp;кОм, R<sub>2</sub> = 2,2&nbsp;кОм (V<sub>out</sub> ≈ 3,24&nbsp;В).</p>
+
+    <p>Для двух независимых таймеров удобно завести две отдельные переменные и в каждом цикле <code>loop()</code> проверять обе:</p>
+
+    <div class="listing-cap">Листинг 2.1 – Фрагмент с двумя таймерами</div>
+<pre><code>unsigned long tA = 0, tB = 0;
+int lastAlarmB = 0;
+
+void loop() {
+  unsigned long now = millis();
+
+  if (now - tA &gt;= 500) {           // 2 Гц — аналоговый канал A
+    tA = now;
+    int   raw = analogRead(A0);
+    float v   = raw * 5.0 / 1023.0;
+    bool  ok  = (raw &gt; 5 &amp;&amp; raw &lt; 1018);
+
+    Serial.print(now);        Serial.print(",");
+    Serial.print(raw);        Serial.print(",");
+    Serial.print(v, 3);       Serial.print(",");
+    Serial.print(lastAlarmB); Serial.print(",");
+    Serial.println(ok ? 1 : 0);
+  }
+
+  if (now - tB &gt;= 50) {            // 20 Гц — цифровой канал B
+    tB = now;
+    lastAlarmB = digitalRead(2);
+    digitalWrite(8, lastAlarmB ? HIGH : LOW);
+  }
+}
+</code></pre>
+
+    <h3 id="t2-exp">Ожидаемый результат</h3>
+    <ul>
+      <li>При тревоге B зуммер звучит, в CSV идут строки с <code>alarm_b = 1</code>, при этом <code>raw_a</code> продолжает обновляться каждые 500&nbsp;мс.</li>
+      <li>При обрыве A — <code>sensor_a_ok = 0</code>: канал A помечен как недостоверный, но тревога B продолжает фиксироваться.</li>
+      <li>В Python видно, что доля времени в тревоге соответствует тому, сколько линия B удерживалась в высоком уровне, а разброс <code>raw_a</code> статистически не отличается между режимами.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════ КРИТЕРИИ ═══════════════ -->
+  <h1 id="criteria">Критерии оценки</h1>
+  <p>Обе задачи оцениваются по единым критериям.</p>
+
+  <div class="table-cap">Таблица 3 – Критерии оценки</div>
+  <table>
+    <thead>
+      <tr><th style="width:24%">Оценка</th><th>Что должно быть сделано</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Зачёт</b></td>
+        <td>Работают все пункты условия; в отчёте есть фрагмент CSV, график и таблица соответствия теории и действий.</td>
+      </tr>
+      <tr>
+        <td><b>Хорошо</b></td>
+        <td>Дополнительно проведён анализ шума (до и после усреднения) и обосновано решение по согласованию уровней с расчётом.</td>
+      </tr>
+      <tr>
+        <td><b>Отлично</b></td>
+        <td>Проверены меры по отказу датчика в обе стороны (обрыв и «залипание»), показано влияние гистерезиса и фильтрации на поведение системы в динамике.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ═══════════════ ИСТОЧНИКИ ═══════════════ -->
+  <h1 id="refs">Список использованных источников</h1>
+  <ol class="refs" style="margin-left:1.25cm; padding-left:18px;">
+    <li>ATmega328P. 8-bit AVR Microcontroller with 32K Bytes In-System Programmable Flash: Datasheet. — Microchip Technology Inc., 2015. — 294 p.</li>
+    <li>Arduino Language Reference [Электронный ресурс]. — URL: https://www.arduino.cc/reference/en/ (дата обращения: 10.11.2025).</li>
+    <li>Wokwi Documentation [Электронный ресурс]. — URL: https://docs.wokwi.com/ (дата обращения: 10.11.2025).</li>
+    <li>AN97055. Bi-directional level shifter for I²C-bus and other systems. — NXP Semiconductors, 1997. — 12 p.</li>
+    <li>Евстифеев А. В. Микроконтроллеры AVR семейства Mega: руководство пользователя. — М.: Додэка-XXI, 2007. — 592 с.</li>
+    <li>Котельников В. А. Теория потенциальной помехоустойчивости. — М.: Госэнергоиздательство, 1956. — 152 с.</li>
+  </ol>
+
+  <footer>
+    Практикум по дисциплине «Архитектура аппаратных средств» · Тема: «Сбор телеметрии на микроконтроллере» · 2025
+  </footer>
+
+</div>
+</body>
+</html>
