@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "author": "student",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 240, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot", "top": -20, "left": 10, "attrs": { "value": "410" } },
+    { "type": "wokwi-slide-switch", "id": "sw", "top": 0, "left": 180, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "r1", "top": 90, "left": 160, "attrs": { "value": "1000" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 150, "left": 220, "attrs": { "value": "22000" } },
+    { "type": "wokwi-buzzer", "id": "bz", "top": 20, "left": 320, "attrs": {} }
+  ],
+  "connections": [
+    [ "pot:VCC", "uno:5V", "red", ["v0"] ],
+    [ "pot:GND", "uno:GND.1", "black", ["v0"] ],
+    [ "pot:SIG", "uno:A0", "green", ["v0"] ],
+    [ "sw:1", "uno:3.3V", "red", ["v0"] ],
+    [ "sw:2", "r1:1", "orange", ["v0"] ],
+    [ "r1:2", "uno:2", "orange", ["v0"] ],
+    [ "r2:1", "uno:2", "orange", ["v0"] ],
+    [ "r2:2", "uno:GND.1", "black", ["v0"] ],
+    [ "uno:8", "bz:1", "green", ["v0"] ],
+    [ "bz:2", "uno:GND.2", "black", ["v0"] ]
+  ],
+  "dependencies": {}
+}
